@@ -1,0 +1,101 @@
+# ── OpenWithCleaner Language File: English ──────────────────────────
+
+# Main window
+app.title=OpenWithCleaner
+btn.refresh=Refresh
+btn.delete=Delete
+btn.deleteMissing=Delete Missing
+btn.selectAll=Select All
+btn.fixExe=Fix System
+btn.history=History
+btn.about=About
+tip.search=search
+tip.lang=Switch display language
+
+# DataGridView columns
+col.check=✓
+col.extension=Extension
+col.program=Program / ProgId
+col.friendlyName=Friendly Name
+col.status=Status
+col.source=Source
+col.copyPath=Copy Path
+
+# Status values — shown in the Status column; keep 1 word
+status.exists=Exists
+status.missing=Not Found
+status.unknown=Unknown
+
+# Source types — shown in the Source column; describe where the entry came from
+source.mru=MRU List
+source.progid=ProgId
+source.application=App Registration
+source.globalMRU=Global MRU
+source.globalProgid=Global ProgId
+source.systemMRU=System MRU
+source.appPath=App Path
+source.recentApp=Recent App
+source.storeApp=Store App
+source.progidReg=ProgID Registration
+
+# Context menu (right-click)
+ctx.delete=Delete
+ctx.deleteMissing=Delete Missing
+ctx.refresh=Refresh
+ctx.openRegedit=Open in Registry Editor
+ctx.copyPath=Copy Registry Path
+ctx.copyProgram=Copy Program
+
+# Messages
+msg.noSelection=No items checked.\nCheck the boxes of entries you want to delete.
+msg.noMissing=No missing entries found.
+msg.confirmDelete=Delete {0} checked entr{1}?\n\nThis will remove them from your "Open With" context menu.\nWindows may recreate them if you use those programs again.
+msg.confirmDeleteMissing=Delete all {0} missing entr{1}?\n\nThese programs no longer exist on your system.
+msg.deleteResult=Deleted {0} entr{1}.
+msg.deleteResultFail={0} failed.
+msg.resultTitle=Result
+msg.regPathCopied=✓ Registry path copied to clipboard.\nOpen regedit and press Ctrl+V in its address bar to navigate.
+msg.needsAdmin={0} entr{1} require admin rights.\nRun the tool as Administrator to delete them.
+msg.copied=Copied path to clipboard
+
+# Status bar
+status.ready=Ready. Click Refresh to scan.
+status.found={0} entries, {1} extensions
+status.missingFormat={0} entries, {1} extensions — {2} missing
+status.allValid={0} entries, {1} extensions — all valid ✓
+status.filtered={0} / {1} shown, {2} extensions
+status.missingFormatSuffix={0} missing
+
+# Fix .exe
+fixExe.confirm=This will restore critical Windows system file associations.\n\nAffected: .exe, .bat, .cmd, .com, .reg, .vbs, .js, .scr and more.\n\nUse this if files are not opening correctly after cleaning.\nContinue?
+fixExe.success=Restored {0} associations.
+fixExe.fail={0} failed.
+
+# History
+history.title=Delete History & Restore
+history.view=View
+history.restore=Restore
+history.close=Close
+history.confirmRestore=Restore the selected backup?\n\nThis will attempt to re-add all entries to the registry.\nNote: Some restored entries may not work if the original program\nis no longer installed.
+history.restoreFail=Restore failed: 
+history.restoreResult=Restored {0} entries.
+
+# About
+about.title=About
+about.version=v1.0.0
+about.authorPrefix=Author: 
+about.authorName=Qiu Zongman
+about.authorLine=Author: Qiu Zongman
+about.projectPrefix=Project: 
+about.projectLine=Project: Gitee
+about.projectUrl=https://gitee.com/qiuzongman/open-with-cleaner
+about.license=License: AGPL 3.0
+about.toolsLine=Development Tools: Reasonix + Deepseek
+about.donate=Support the code improvement!
+about.wechat=WeChat
+about.alipay=Alipay
+about.close=Close
+about.checkUpdate=Check for Updates
+about.checking=Checking…
+about.upToDate=You already have the latest version.
+about.updateConfirm=A new version is available!\n\nDownload and update now?

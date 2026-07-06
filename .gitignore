@@ -1,0 +1,30 @@
+# .NET build outputs
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.config
+
+# Build artifacts
+build/*.zip
+build/*.log
+
+# Logs
+*.log
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Project specific
+build_*.log
