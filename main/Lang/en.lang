@@ -56,6 +56,9 @@ msg.deleteResultFail={0} failed.
 msg.resultTitle=Result
 msg.regPathCopied=✓ Registry path copied to clipboard.\nOpen regedit and press Ctrl+V in its address bar to navigate.
 msg.needsAdmin={0} entr{1} require admin rights.\nRun the tool as Administrator to delete them.
+msg.restartAsAdmin=Restart as Administrator to retry deletion?
+msg.adminCanceled=Admin run canceled. Please right-click the program and select "Run as administrator".
+msg.adminFailed=Failed to run as administrator. Please right-click the program and select "Run as administrator".
 msg.copied=Copied path to clipboard
 
 # Status bar
@@ -82,7 +85,7 @@ history.restoreResult=Restored {0} entries.
 
 # About
 about.title=About
-about.version=v1.0.0
+about.version=v1.0.1
 about.authorPrefix=Author: 
 about.authorName=Qiu Zongman
 about.authorLine=Author: Qiu Zongman

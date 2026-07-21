@@ -80,6 +80,9 @@ public static class RegistryHelper
         //     Only per-user (HKCU) — HKLM system ProgIDs are NEVER safe to delete.
         ScanProgidRegistrations(entries, RegistryHive.CurrentUser, @"Software\Classes", "HKEY_CURRENT_USER");
 
+        // 13. StartMenuInternet — registered browser/file-assoc clients (HKLM)
+        ScanStartMenuInternet(entries);
+
         return entries;
     }
 
@@ -136,6 +139,10 @@ public static class RegistryHelper
                 return true;
             }
         }
+        catch (System.Security.SecurityException)
+        {
+            return false;
+        }
         catch
         {
             return false;
@@ -166,7 +173,7 @@ public static class RegistryHelper
                 if (!string.IsNullOrWhiteSpace(val)) return val;
             }
         }
-        // Fallback: read ProgID's default (unnamed) value from HKCR
+        // Fallback 1: read ProgID's default (unnamed) value from HKCR
         try
         {
             using var clsKey = Registry.ClassesRoot.OpenSubKey(program);
@@ -174,6 +181,13 @@ public static class RegistryHelper
             {
                 var def = clsKey.GetValue("") as string;
                 if (!string.IsNullOrWhiteSpace(def)) return def;
+                // Fallback 2: ProgID\Application\ApplicationName
+                using var appKey = clsKey.OpenSubKey("Application");
+                if (appKey != null)
+                {
+                    var appName = appKey.GetValue("ApplicationName") as string;
+                    if (!string.IsNullOrWhiteSpace(appName)) return appName;
+                }
             }
         }
         catch { }
@@ -379,67 +393,93 @@ public static class RegistryHelper
 
     private static void ScanHkcrExtensionProgids(List<OpenWithEntry> entries)
     {
-        using var root = Registry.ClassesRoot;
-        if (root == null) return;
+        ScanExtensionProgidsAtHive(entries, RegistryHive.CurrentUser, @"Software\Classes", "HKEY_CURRENT_USER");
+        ScanExtensionProgidsAtHive(entries, RegistryHive.LocalMachine, @"SOFTWARE\Classes", "HKEY_LOCAL_MACHINE");
+        ScanExtensionProgidsAtHive(entries, RegistryHive.LocalMachine, @"SOFTWARE\Wow6432Node\Classes", "HKEY_LOCAL_MACHINE");
+    }
 
-        foreach (var ext in root.GetSubKeyNames())
+    private static void ScanExtensionProgidsAtHive(List<OpenWithEntry> entries, RegistryHive hive, string basePath, string displayPrefix)
+    {
+        try
         {
-            if (!ext.StartsWith(".")) continue;
+            using var classesKey = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(basePath);
+            if (classesKey == null) return;
 
-            var progPath = $@"{ext}\OpenWithProgids";
-            using var progKey = root.OpenSubKey(progPath);
-            if (progKey == null) continue;
-
-            foreach (var pid in progKey.GetValueNames())
+            foreach (var ext in classesKey.GetSubKeyNames())
             {
-                if (string.IsNullOrWhiteSpace(pid)) continue;
-                entries.Add(new OpenWithEntry
+                if (!ext.StartsWith(".")) continue;
+
+                var progPath = $@"{basePath}\{ext}\OpenWithProgids";
+                using var progKey = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(progPath);
+                if (progKey == null) continue;
+
+                foreach (var pid in progKey.GetValueNames())
                 {
-                    Extension = ext,
-                    Program = pid,
-                    FriendlyName = GetFriendlyName(pid),
-                    SourceType = "ProgId",
-                    Status = IsProgIdValid(pid) ? "Exists" : "Missing",
-                    FullPath = $@"HKEY_CLASSES_ROOT\{progPath}  [{pid}]",
-                    Hive = RegistryHive.ClassesRoot,
-                    KeyPath = progPath,
-                    ValueName = pid,
-                });
+                    if (string.IsNullOrWhiteSpace(pid)) continue;
+                    entries.Add(new OpenWithEntry
+                    {
+                        Extension = ext,
+                        Program = pid,
+                        FriendlyName = GetFriendlyName(pid),
+                        SourceType = "ProgId",
+                        Status = IsProgIdValid(pid) ? "Exists" : "Missing",
+                        FullPath = $@"{displayPrefix}\{progPath}  [{pid}]",
+                        Hive = hive,
+                        KeyPath = progPath,
+                        ValueName = pid,
+                    });
+                }
             }
+        }
+        catch
+        {
         }
     }
 
     private static void ScanHkcrExtensionMru(List<OpenWithEntry> entries)
     {
-        using var root = Registry.ClassesRoot;
-        if (root == null) return;
+        ScanExtensionMruAtHive(entries, RegistryHive.CurrentUser, @"Software\Classes", "HKEY_CURRENT_USER");
+        ScanExtensionMruAtHive(entries, RegistryHive.LocalMachine, @"SOFTWARE\Classes", "HKEY_LOCAL_MACHINE");
+        ScanExtensionMruAtHive(entries, RegistryHive.LocalMachine, @"SOFTWARE\Wow6432Node\Classes", "HKEY_LOCAL_MACHINE");
+    }
 
-        foreach (var ext in root.GetSubKeyNames())
+    private static void ScanExtensionMruAtHive(List<OpenWithEntry> entries, RegistryHive hive, string basePath, string displayPrefix)
+    {
+        try
         {
-            if (!ext.StartsWith(".")) continue;
+            using var classesKey = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(basePath);
+            if (classesKey == null) return;
 
-            var mruPath = $@"{ext}\OpenWithList";
-            using var mruKey = root.OpenSubKey(mruPath);
-            if (mruKey == null) continue;
-
-            foreach (var name in mruKey.GetValueNames())
+            foreach (var ext in classesKey.GetSubKeyNames())
             {
-                if (string.Equals(name, "MRUList", StringComparison.OrdinalIgnoreCase)) continue;
-                var prog = mruKey.GetValue(name) as string;
-                if (string.IsNullOrWhiteSpace(prog)) continue;
-                entries.Add(new OpenWithEntry
+                if (!ext.StartsWith(".")) continue;
+
+                var mruPath = $@"{basePath}\{ext}\OpenWithList";
+                using var mruKey = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(mruPath);
+                if (mruKey == null) continue;
+
+                foreach (var name in mruKey.GetValueNames())
                 {
-                    Extension = ext,
-                    Program = prog,
-                    FriendlyName = GetFriendlyName(prog),
-                    SourceType = "MRU List",
-                    Status = IsExeAvailable(prog) ? "Exists" : "Missing",
-                    FullPath = $@"HKEY_CLASSES_ROOT\{mruPath}  [{name}]",
-                    Hive = RegistryHive.ClassesRoot,
-                    KeyPath = mruPath,
-                    ValueName = name,
-                });
+                    if (string.Equals(name, "MRUList", StringComparison.OrdinalIgnoreCase)) continue;
+                    var prog = mruKey.GetValue(name) as string;
+                    if (string.IsNullOrWhiteSpace(prog)) continue;
+                    entries.Add(new OpenWithEntry
+                    {
+                        Extension = ext,
+                        Program = prog,
+                        FriendlyName = GetFriendlyName(prog),
+                        SourceType = "MRU List",
+                        Status = IsExeAvailable(prog) ? "Exists" : "Missing",
+                        FullPath = $@"{displayPrefix}\{mruPath}  [{name}]",
+                        Hive = hive,
+                        KeyPath = mruPath,
+                        ValueName = name,
+                    });
+                }
             }
+        }
+        catch
+        {
         }
     }
 
@@ -688,6 +728,66 @@ public static class RegistryHelper
         catch
         {
             // Path may not exist
+        }
+    }
+
+    // ── Scan: StartMenuInternet clients (HKLM) ──────────────────────
+    // Browsers and other apps register file/URL associations here.
+    // Even if the ProgId is removed from HKCR\.ext, residual entries
+    // in Capabilities\FileAssociations can still show in "Open With".
+
+    private static void ScanStartMenuInternet(List<OpenWithEntry> entries)
+    {
+        var roots = new[]
+        {
+            (RegistryHive.LocalMachine, @"SOFTWARE\Clients\StartMenuInternet", "HKEY_LOCAL_MACHINE"),
+            (RegistryHive.LocalMachine, @"SOFTWARE\Wow6432Node\Clients\StartMenuInternet", "HKEY_LOCAL_MACHINE"),
+        };
+
+        foreach (var (hive, basePath, displayPrefix) in roots)
+        {
+            try
+            {
+                using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(basePath);
+                if (root == null) continue;
+
+                foreach (var clientName in root.GetSubKeyNames())
+                {
+                    var clientPath = $@"{basePath}\{clientName}";
+                    using var clientKey = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64).OpenSubKey(clientPath);
+                    if (clientKey == null) continue;
+
+                    var displayName = clientKey.GetValue("") as string ?? clientName;
+
+                    // FileAssociations
+                    using var faKey = clientKey.OpenSubKey(@"Capabilities\FileAssociations");
+                    if (faKey != null)
+                    {
+                        foreach (var ext in faKey.GetValueNames())
+                        {
+                            if (!ext.StartsWith(".")) continue;
+                            var progId = faKey.GetValue(ext) as string ?? "";
+                            if (string.IsNullOrWhiteSpace(progId)) continue;
+                            entries.Add(new OpenWithEntry
+                            {
+                                Extension = ext,
+                                Program = progId,
+                                FriendlyName = displayName,
+                                SourceType = "Application",
+                                Status = IsProgIdValid(progId) ? "Exists" : "Missing",
+                                FullPath = $@"{displayPrefix}\{clientPath}\Capabilities\FileAssociations  [{ext}]",
+                                Hive = hive,
+                                KeyPath = $@"{clientPath}\Capabilities\FileAssociations",
+                                ValueName = ext,
+                            });
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Access denied or path not found
+            }
         }
     }
 

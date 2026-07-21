@@ -156,7 +156,7 @@ public class AboutForm : Form
         Controls.Add(panel);
     }
 
-    private const string CurrentVersion = "1.0.0";
+    private const string CurrentVersion = "1.0.1";
     private const string ApiUrl = "https://gitee.com/api/v5/repos/qiuzongman/open-with-cleaner/releases/latest";
     private const string DownloadZipUrl = "https://gitee.com/qiuzongman/open-with-cleaner/releases/download/{0}/OpenWithCleaner_{1}.zip";
 

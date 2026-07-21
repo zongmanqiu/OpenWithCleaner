@@ -2,9 +2,9 @@
 
 清理 Windows 右键菜单「打开方式」中的残留条目，释放注册表，消除混乱。
 
-**[⬇️ 下载最新版 (1.0.0)](https://gitee.com/qiuzongman/open-with-cleaner/releases/download/1.0.0/OpenWithCleaner_1.0.0.zip)**
+**[⬇️ 下载最新版 (1.0.1)](https://gitee.com/qiuzongman/open-with-cleaner/releases/download/1.0.1/OpenWithCleaner_1.0.1.zip)**
 
-- **版本**：1.0.0
+- **版本**：1.0.1
 - **作者**：邱宗满（qiuzongman@foxmail.com）
 - **项目地址**：<https://gitee.com/qiuzongman/open-with-cleaner>
 - **许可**：AGPL-3.0

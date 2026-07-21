@@ -56,6 +56,9 @@ msg.deleteResultFail={0} 个失败。
 msg.resultTitle=删除结果
 msg.regPathCopied=✓ 注册表路径已复制到剪贴板。\n打开注册表编辑器后按 Ctrl+G 粘贴定位。
 msg.needsAdmin={0} 个条目需要管理员权限。\n请以管理员身份运行本工具后重试。
+msg.restartAsAdmin=是否以管理员身份重启本程序以重新删除？
+msg.adminCanceled=已取消以管理员身份运行。请手动右键点击程序图标，选择"以管理员身份运行"。
+msg.adminFailed=以管理员身份运行失败。请手动右键点击程序图标，选择"以管理员身份运行"。
 msg.copied=已复制路径到剪贴板
 
 # 状态栏
@@ -82,7 +85,7 @@ history.restoreResult=已恢复 {0} 个条目。
 
 # 关于
 about.title=关于
-about.version=v1.0.0
+about.version=v1.0.1
 about.authorPrefix=作者：
 about.authorLine=作者：邱宗满
 about.projectPrefix=项目地址：

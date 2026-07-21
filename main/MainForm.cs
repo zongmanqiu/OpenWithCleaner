@@ -181,6 +181,7 @@ public partial class MainForm : Form
             if (_dgv.CurrentCell is DataGridViewCheckBoxCell)
                 _dgv.CommitEdit(DataGridViewDataErrorContexts.Commit);
         };
+        _dgv.CellValueChanged += (_, _) => UpdateStatusBar();
 
         // Cell formatting — translate status + source
         _dgv.CellFormatting += (_, e) =>
@@ -444,10 +445,61 @@ public partial class MainForm : Form
 
         var summary = LanguageManager.GetString("msg.deleteResult", ok, ok == 1 ? "y" : "ies");
         if (fail > 0)
+        {
             summary += " " + LanguageManager.GetString("msg.deleteResultFail", fail);
+            summary += "\n" + LanguageManager.GetString("msg.needsAdmin", fail, fail == 1 ? "y" : "ies");
+        }
 
         ShowInfo(summary, LanguageManager.GetString("msg.resultTitle"), fail > 0);
+
+        if (fail > 0)
+        {
+            var restartMsg = LanguageManager.GetString("msg.restartAsAdmin");
+            if (MessageBox.Show(restartMsg, LanguageManager.GetString("msg.resultTitle"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                RestartAsAdmin();
+            }
+        }
+
         BtnRefresh_Click(null, EventArgs.Empty);
+    }
+
+    private void RestartAsAdmin()
+    {
+        var exePath = Application.ExecutablePath;
+        var workingDir = Path.GetDirectoryName(exePath) ?? ".";
+        var startInfo = new System.Diagnostics.ProcessStartInfo("cmd.exe")
+        {
+            Arguments = $"/c timeout /t 2 >nul & start \"\" \"{exePath}\"",
+            Verb = "runas",
+            UseShellExecute = true,
+            CreateNoWindow = true,
+            WorkingDirectory = workingDir,
+        };
+        try
+        {
+            System.Diagnostics.Process.Start(startInfo);
+            Environment.Exit(0);
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            if (ex.NativeErrorCode == 1223)
+            {
+                ShowInfo(LanguageManager.GetString("msg.adminCanceled"),
+                    LanguageManager.GetString("msg.resultTitle"));
+            }
+            else
+            {
+                ShowInfo(LanguageManager.GetString("msg.adminFailed"),
+                    LanguageManager.GetString("msg.resultTitle"));
+            }
+        }
+        catch (Exception)
+        {
+            ShowInfo(LanguageManager.GetString("msg.adminFailed"),
+                LanguageManager.GetString("msg.resultTitle"));
+        }
     }
 
     private static void BackupEntries(List<OpenWithEntry> targets)
