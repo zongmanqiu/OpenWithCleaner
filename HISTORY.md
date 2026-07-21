@@ -8,6 +8,7 @@
 - 修复 `HKCR\.ext\OpenWithProgids` 删除失败问题：扫描时记录值的实际存储位置（HKLM / HKCU），删除时直接操作对应 hive
 - 修复右键菜单「打开方式」残留问题：新增扫描 `HKLM\SOFTWARE\Clients\StartMenuInternet` 浏览器注册的文件关联
 - 修复 ProgId 友好名称读取：新增读取 `ProgId\Application\ApplicationName`
+- 修复中文路径下自动更新失败的问题：更新脚本改用 UTF-8 BOM 编码写入，添加 `chcp 65001` 支持中文
 
 ### 增强
 

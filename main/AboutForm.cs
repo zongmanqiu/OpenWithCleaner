@@ -198,8 +198,9 @@ public class AboutForm : Form
         // Build batch file using list + Join, no verbatim strings
         var l = new System.Collections.Generic.List<string>();
         l.Add("@echo off");
+        l.Add("chcp 65001 >nul");
         l.Add("title Updating OpenWithCleaner...");
-        l.Add("set LOGDIR=" + exeDir + "\\log");
+        l.Add("set \"LOGDIR=" + exeDir + "\\log\"");
         l.Add("if not exist \"%LOGDIR%\" mkdir \"%LOGDIR%\"");
         l.Add("set LOGFILE=%LOGDIR%\\update_OpenWithCleaner.log");
         l.Add("echo [%DATE% %TIME%] Update started > \"%LOGFILE%\"");
@@ -238,7 +239,7 @@ public class AboutForm : Form
         l.Add("rmdir /s /q \"%TEMP%\\update\" >nul 2>&1");
         l.Add("del /f /q \"%~f0\"");
 
-        System.IO.File.WriteAllText(batPath, string.Join("\r\n", l), System.Text.Encoding.ASCII);
+        System.IO.File.WriteAllText(batPath, string.Join("\r\n", l), new System.Text.UTF8Encoding(true));
         System.Diagnostics.Process.Start(new ProcessStartInfo(batPath) { UseShellExecute = true });
         Application.Exit();
     }
