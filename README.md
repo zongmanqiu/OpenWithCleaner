@@ -1,6 +1,12 @@
+# 项目不再开发 - 2026/11/11
+功能已经被ahk脚本替代，本项目不再开发。
+具体可以见 [AHKDeck](https://gitee.com/qiuzongman/AHKDeck) 和 [ahk-v2叫本仓库](https://gitee.com/qiuzongman/ahk-v2-scripts) 。
+
 # OpenWithCleaner / 打开方式清理工具
 
 清理 Windows 右键菜单「打开方式」中的残留条目，释放注册表，消除混乱。
+
+> 仓库: [Gitee](https://gitee.com/qiuzongman/open-with-cleaner) | [GitHub](https://github.com/zongmanqiu/OpenWithCleaner)
 
 **[⬇️ 下载最新版 (1.0.1)](https://gitee.com/qiuzongman/open-with-cleaner/releases/download/1.0.1/OpenWithCleaner_1.0.1.zip)**
 
@@ -8,9 +14,6 @@
 - **作者**：邱宗满（qiuzongman@foxmail.com）
 - **项目地址**：<https://gitee.com/qiuzongman/open-with-cleaner>
 - **许可**：AGPL-3.0
-- **开发工具**：[Reasonix](https://reasonix.io/) · [DeepSeek](https://www.deepseek.com/)
-
----
 
 ## 功能
 
